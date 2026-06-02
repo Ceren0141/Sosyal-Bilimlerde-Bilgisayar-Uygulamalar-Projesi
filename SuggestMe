@@ -1,0 +1,51 @@
+@echo off
+chcp 65001 >nul
+title SuggestMe - Baslatiliyor...
+
+:: dotnet.exe yolunu ayarla
+set DOTNET_EXE=C:\Program Files\dotnet\dotnet.exe
+
+echo.
+echo  ==========================================
+echo       SuggestMe Uygulamasi
+echo  ==========================================
+echo.
+
+:: dotnet kontrolu
+if not exist "%DOTNET_EXE%" (
+    echo  [HATA] .NET SDK bulunamadi!
+    echo  Lutfen https://dotnet.microsoft.com/download adresinden .NET 8 SDK kurun.
+    pause
+    exit /b 1
+)
+
+echo  [OK] .NET SDK bulundu.
+echo  [*] Proje klasorune geciliyor...
+
+:: BAT dosyasinin bulundugu klasore gec
+cd /d "%~dp0"
+
+echo  [*] Bagimliliklar yukleniyor (restore)...
+"%DOTNET_EXE%" restore --nologo >nul 2>&1
+if errorlevel 1 (
+    echo  [!] Restore sirasinda uyari olustu, devam ediliyor...
+)
+
+echo  [OK] Hazir!
+echo.
+echo  ------------------------------------------
+echo   Uygulama baslatiliyor...
+echo   Tarayicida acin: http://127.0.0.1:5000
+echo   Durdurmak icin bu pencereyi kapatin
+echo  ------------------------------------------
+echo.
+
+:: Tarayiciyi 8 saniye sonra otomatik ac
+start "" cmd /c "timeout /t 8 /nobreak >nul && start http://127.0.0.1:5000"
+
+:: Uygulamayi calistir
+"%DOTNET_EXE%" run --urls "http://0.0.0.0:5000" --nologo
+
+echo.
+echo  [i] Uygulama durduruldu.
+pause
